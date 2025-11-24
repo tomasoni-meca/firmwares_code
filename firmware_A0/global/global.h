@@ -1,6 +1,7 @@
 #ifndef GLOBAL_H
 #define GLOBAL_H
 
+// Includes do sistema e periféricos
 #include <stdio.h>
 #include <stdint-gcc.h>
 #include <stdint.h>
@@ -13,23 +14,27 @@
 #include "esp_system.h"
 #include "esp_log.h"
 
+// define para debug
+#define TAG_DEBUG "DEBUG"
+
 // Funções de inicialização:
 #include "../init/init.h"
 
 // Funções de aplicação:
 #include "../includes/control_out.h"
+#include "../includes/i2c_slave.h"
 
 // Structs:
 #include "../structs/ST_OutChannels.h"
+#include "../structs/ST_RequestReceive.h"
 
-// Defines de uso
+// Defines de uso do ledc:
 #define LEDC_TIMER LEDC_TIMER_0
 #define LEDC_MODE LEDC_LOW_SPEED_MODE
-#define LEDC_OUTPUT_IO_0 (0)
-#define LEDC_OUTPUT_IO_1 (1)
-#define LEDC_OUTPUT_IO_2 (2)
-#define LEDC_OUTPUT_IO_3 (3) // GPIO4 para teste
-#define LEDC_OUTPUT_IO_4 (4)
+#define LEDC_OUTPUT_IO_1 (4)
+#define LEDC_OUTPUT_IO_2 (5)
+#define LEDC_OUTPUT_IO_3 (6) 
+#define LEDC_OUTPUT_IO_4 (7)
 #define LEDC_CHANNEL_0 LEDC_CHANNEL_0
 #define LEDC_CHANNEL_1 LEDC_CHANNEL_1
 #define LEDC_CHANNEL_2 LEDC_CHANNEL_2
@@ -38,12 +43,20 @@
 #define LEDC_FREQUENCY (1000)
 #define NUM_OUTPUTS 4
 
-// Definições para compatibilidade
 #define PWM_MODE LEDC_MODE
 #define PWM_TIMER LEDC_TIMER
 #define PWM_RESOLUTION LEDC_DUTY_RES
 #define PWM_FREQUENCY LEDC_FREQUENCY
 
+// Definições de uso da i2c:
+#define I2C_SLAVE_SCL_IO GPIO_NUM_18
+#define I2C_SLAVE_SDA_IO GPIO_NUM_19
+#define I2C_SLAVE_NUM    0
+#define ANALOG_SLAVE_ADDR   0x01  
+#define SLAVE_LEN I2C_ADDR_BIT_LEN_7
+
+#define READ_COMMAND          (0x10)
+#define WRITE_COMMAND          (0x20)
 
 // Declaração de structs globais:
 extern output_channel_t outputs[NUM_OUTPUTS];

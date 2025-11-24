@@ -77,3 +77,31 @@ void pwm_init_all(void)
         }
     }
 }
+
+void init_i2c()
+{
+    i2c_context_slave context = {0};
+
+    context.event_queue = xQueueCreate(16, sizeof(i2c_type_event));
+    if (!context.event_queue) {
+        ESP_LOGE(TAG_DEBUG, "Creating queue failed");
+        return;
+    }
+
+    i2c_slave_config_t i2c_slv_config = {
+        .i2c_port = I2C_SLAVE_NUM,
+        .clk_source = I2C_CLK_SRC_DEFAULT,
+        .scl_io_num = I2C_SLAVE_SCL_IO,
+        .sda_io_num = I2C_SLAVE_SDA_IO,
+        .slave_addr = ANALOG_SLAVE_ADDR,
+        .send_buf_depth = 100,
+        .receive_buf_depth = 100,
+    };
+
+    ESP_ERROR_CHECK(i2c_new_slave_device(&i2c_slv_config, &context.handle));
+    i2c_slave_event_callbacks_t cbs = {
+        .on_receive = i2c_slave_receive_cb,
+        .on_request = i2c_slave_request_cb,
+    };
+    ESP_ERROR_CHECK(i2c_slave_register_event_callbacks(context.handle, &cbs, &context));
+}
