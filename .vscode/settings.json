@@ -1,5 +1,14 @@
 {
+    "idf.port": "/dev/ttyUSB0",
+    "idf.openOcdConfigs": [
+        "board/esp32c3-builtin.cfg"
+    ],
     "idf.espIdfPath": "/home/eduardo-silva/esp/esp-idf",
     "idf.toolsPath": "/home/eduardo-silva/.espressif",
-    "idf.pythonInstallPath": "/home/eduardo-silva/.espressif/python_env/idf4.4_py3.11_env/bin/python"
+    "idf.pythonInstallPath": "/home/eduardo-silva/.espressif/python_env/idf6.1_py3.11_env/bin/python",
+    "files.associations": {
+        "global.h": "c",
+        "init.h": "c",
+        "firmware_base.h": "c"
+    }
 }

@@ -1,6 +1,7 @@
-#include "../firmware_A0/global/global.h"
+#include "firmware_base.h"
 
 void app_main(void)
 {
-
+    pwm_init_all();
+    
 }
