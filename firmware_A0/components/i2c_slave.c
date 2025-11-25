@@ -1,6 +1,6 @@
 #include "../includes/i2c_slave.h"
 
-bool i2c_slave_request_cb(i2c_slave_dev_handle_t i2c_slave, const i2c_slave_request_event_data_t *evt_data, void *arg)
+bool on_request_cb(i2c_slave_dev_handle_t i2c_slave, const i2c_slave_request_event_data_t *evt_data, void *arg)
 {
     i2c_context_slave *context = (i2c_context_slave *)arg;
     i2c_type_event evt = REQUEST;
@@ -9,7 +9,7 @@ bool i2c_slave_request_cb(i2c_slave_dev_handle_t i2c_slave, const i2c_slave_requ
     return xTaskWoken;
 }
 
-bool i2c_slave_receive_cb(i2c_slave_dev_handle_t i2c_slave, const i2c_slave_rx_done_event_data_t *evt_data, void *arg)
+bool on_recv_done_cb(i2c_slave_dev_handle_t i2c_slave, const i2c_slave_rx_done_event_data_t *evt_data, void *arg)
 {
     i2c_context_slave *context = (i2c_context_slave *)arg;
     i2c_type_event evt = RECEIVE;
@@ -19,7 +19,8 @@ bool i2c_slave_receive_cb(i2c_slave_dev_handle_t i2c_slave, const i2c_slave_rx_d
     return xTaskWoken;
 }
 
-static void i2c_slave_task(void *arg)
+
+ void i2c_slave_task(void *arg)
 {
     i2c_context_slave *context = (i2c_context_slave *)arg;
     i2c_slave_dev_handle_t handle = (i2c_slave_dev_handle_t)context->handle;
@@ -35,21 +36,19 @@ static void i2c_slave_task(void *arg)
                 uint8_t *data_buffer;
                 switch (context->command_data) {
                 case READ_COMMAND:
-                    data_buffer = context->tmp_buffer_stars;
-                    buffer_size = sizeof(context->tmp_buffer_stars);
+                   ESP_LOGI("I2C", "Recebi comando de leitura: %d", context->command_data);
                     break;
                 case WRITE_COMMAND:
-                    data_buffer = context->tmp_buffer_forks;
-                    buffer_size = sizeof(context->tmp_buffer_forks);
+                    ESP_LOGI("I2C", "Recebi comando de escrita: %d", context->command_data);
                     break;
                 default:
-                    ESP_LOGE(TAG_DEBUG, "Invalid command");
+                    /*ESP_LOGE(TAG_DEBUG, "Invalid command");
                     data_buffer = zero_buffer;
-                    buffer_size = sizeof(zero_buffer);
+                    buffer_size = sizeof(zero_buffer);*/
                     break;
                 }
 
-                total_written = 0;
+                /*total_written = 0;
                 while (total_written < buffer_size) {
                     ESP_ERROR_CHECK(i2c_slave_write(handle, data_buffer + total_written, buffer_size - total_written, &write_len, 1000));
                     if (write_len == 0) {
@@ -57,9 +56,10 @@ static void i2c_slave_task(void *arg)
                         break;
                     }
                     total_written += write_len;
-                }
+                }*/
             }
         }
+        vTaskDelay(pdMS_TO_TICKS(80));
     }
     vTaskDelete(NULL);
 }

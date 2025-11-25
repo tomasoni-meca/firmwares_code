@@ -81,6 +81,7 @@ void pwm_init_all(void)
 void init_i2c()
 {
     i2c_context_slave context = {0};
+     i2c_slave_dev_handle_t slave_handle = NULL;
 
     context.event_queue = xQueueCreate(16, sizeof(i2c_type_event));
     if (!context.event_queue) {
@@ -100,8 +101,9 @@ void init_i2c()
 
     ESP_ERROR_CHECK(i2c_new_slave_device(&i2c_slv_config, &context.handle));
     i2c_slave_event_callbacks_t cbs = {
-        .on_receive = i2c_slave_receive_cb,
-        .on_request = i2c_slave_request_cb,
+        .on_receive = on_recv_done_cb,
+        .on_request = on_request_cb,
     };
     ESP_ERROR_CHECK(i2c_slave_register_event_callbacks(context.handle, &cbs, &context));
+     xTaskCreate(i2c_slave_task, "i2c_slave_task", 4096, (void *)slave_handle, 4, NULL);
 }

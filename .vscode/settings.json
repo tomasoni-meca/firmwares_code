@@ -9,6 +9,8 @@
     "files.associations": {
         "global.h": "c",
         "init.h": "c",
-        "firmware_base.h": "c"
+        "firmware_base.h": "c",
+        "i2c_slave.h": "c",
+        "i2c_types.h": "c"
     }
 }
