@@ -1,16 +1,26 @@
 {
-    "idf.port": "/dev/ttyUSB0",
-    "idf.openOcdConfigs": [
-        "board/esp32c3-builtin.cfg"
-    ],
-    "idf.espIdfPath": "/home/eduardo-silva/esp/esp-idf",
-    "idf.toolsPath": "/home/eduardo-silva/.espressif",
-    "idf.pythonInstallPath": "/home/eduardo-silva/.espressif/python_env/idf6.1_py3.11_env/bin/python",
-    "files.associations": {
-        "global.h": "c",
-        "init.h": "c",
-        "firmware_base.h": "c",
-        "i2c_slave.h": "c",
-        "i2c_types.h": "c"
-    }
+  "idf.port": "/dev/ttyUSB0",
+  "idf.openOcdConfigs": [
+    "board/esp32c3-ftdi.cfg"
+  ],
+  "idf.espIdfPath": "/home/eduardo-silva/esp/esp-idf",
+  "idf.toolsPath": "/home/eduardo-silva/.espressif",
+  "idf.pythonInstallPath": "/home/eduardo-silva/.espressif/python_env/idf6.1_py3.11_env/bin/python",
+  "files.associations": {
+    "global.h": "c",
+    "init.h": "c",
+    "firmware_base.h": "c",
+    "i2c_slave.h": "c",
+    "i2c_types.h": "c"
+  },
+  "idf.customExtraVars": {
+    "IDF_TARGET": "esp32c3"
+  },
+  "clangd.path": "/home/eduardo-silva/.espressif/tools/esp-clang/esp-19.1.2_20250312/esp-clang/bin/clangd",
+  "clangd.arguments": [
+    "--background-index",
+    "--query-driver=/home/eduardo-silva/.espressif/tools/riscv32-esp-elf/esp-14.2.0_20241119/riscv32-esp-elf/bin/riscv32-esp-elf-gcc",
+    "--compile-commands-dir=/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/firmwares_base/build"
+  ],
+  "idf.flashType": "UART"
 }

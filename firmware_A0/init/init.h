@@ -12,5 +12,6 @@ extern ledc_timer_config_t ledc_timer;
 extern ledc_channel_config_t ledc_channel;
 
 void pwm_init_all(void);
+void init_i2c();
 
 #endif

@@ -20,7 +20,7 @@ bool on_recv_done_cb(i2c_slave_dev_handle_t i2c_slave, const i2c_slave_rx_done_e
 }
 
 
- void i2c_slave_task(void *arg)
+ /*void i2c_slave_task(void *arg)
 {
     i2c_context_slave *context = (i2c_context_slave *)arg;
     i2c_slave_dev_handle_t handle = (i2c_slave_dev_handle_t)context->handle;
@@ -42,13 +42,13 @@ bool on_recv_done_cb(i2c_slave_dev_handle_t i2c_slave, const i2c_slave_rx_done_e
                     ESP_LOGI("I2C", "Recebi comando de escrita: %d", context->command_data);
                     break;
                 default:
-                    /*ESP_LOGE(TAG_DEBUG, "Invalid command");
+                    ESP_LOGE(TAG_DEBUG, "Invalid command");
                     data_buffer = zero_buffer;
-                    buffer_size = sizeof(zero_buffer);*/
+                    buffer_size = sizeof(zero_buffer);
                     break;
                 }
 
-                /*total_written = 0;
+                total_written = 0;
                 while (total_written < buffer_size) {
                     ESP_ERROR_CHECK(i2c_slave_write(handle, data_buffer + total_written, buffer_size - total_written, &write_len, 1000));
                     if (write_len == 0) {
@@ -56,10 +56,10 @@ bool on_recv_done_cb(i2c_slave_dev_handle_t i2c_slave, const i2c_slave_rx_done_e
                         break;
                     }
                     total_written += write_len;
-                }*/
+                }
             }
         }
         vTaskDelay(pdMS_TO_TICKS(80));
     }
     vTaskDelete(NULL);
-}
+}*/

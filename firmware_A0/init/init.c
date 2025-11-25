@@ -105,5 +105,5 @@ void init_i2c()
         .on_request = on_request_cb,
     };
     ESP_ERROR_CHECK(i2c_slave_register_event_callbacks(context.handle, &cbs, &context));
-     xTaskCreate(i2c_slave_task, "i2c_slave_task", 4096, (void *)slave_handle, 4, NULL);
+   //  xTaskCreate(i2c_slave_task, "i2c_slave_task", 4096, (void *)slave_handle, 4, NULL);
 }
