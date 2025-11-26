@@ -55,10 +55,10 @@
 #define ANALOG_SLAVE_ADDR   0x01  
 #define SLAVE_LEN I2C_ADDR_BIT_LEN_7
 
-#define READ_COMMAND          (0x10)
+#define READ_COMMAND          (0x30)
 #define WRITE_COMMAND          (0x20)
 
 // Declaração de structs globais:
 extern output_channel_t outputs[NUM_OUTPUTS];
-
+extern i2c_context_slave *i2c_ctx;
 #endif

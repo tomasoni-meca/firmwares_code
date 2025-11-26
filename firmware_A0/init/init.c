@@ -80,11 +80,13 @@ void pwm_init_all(void)
 
 void init_i2c()
 {
-    i2c_context_slave context = {0};
-     i2c_slave_dev_handle_t slave_handle = NULL;
+    i2c_slave_dev_handle_t slave_handle = NULL;
+    i2c_ctx = malloc(sizeof(i2c_context_slave));
+    i2c_ctx->handle = slave_handle;
+    i2c_ctx->command_data = 0;
 
-    context.event_queue = xQueueCreate(16, sizeof(i2c_type_event));
-    if (!context.event_queue) {
+    i2c_ctx->event_queue = xQueueCreate(16, sizeof(i2c_type_event));
+    if (!i2c_ctx->event_queue) {
         ESP_LOGE(TAG_DEBUG, "Creating queue failed");
         return;
     }
@@ -99,11 +101,11 @@ void init_i2c()
         .receive_buf_depth = 100,
     };
 
-    ESP_ERROR_CHECK(i2c_new_slave_device(&i2c_slv_config, &context.handle));
+    ESP_ERROR_CHECK(i2c_new_slave_device(&i2c_slv_config, &i2c_ctx->handle));
     i2c_slave_event_callbacks_t cbs = {
         .on_receive = on_recv_done_cb,
         .on_request = on_request_cb,
     };
-    ESP_ERROR_CHECK(i2c_slave_register_event_callbacks(context.handle, &cbs, &context));
-   //  xTaskCreate(i2c_slave_task, "i2c_slave_task", 4096, (void *)slave_handle, 4, NULL);
+    ESP_ERROR_CHECK(i2c_slave_register_event_callbacks(i2c_ctx->handle, &cbs, (void *)i2c_ctx));
+   xTaskCreate(i2c_slave_task, "i2c_slave_task", 4096, i2c_ctx, 4, NULL);
 }
