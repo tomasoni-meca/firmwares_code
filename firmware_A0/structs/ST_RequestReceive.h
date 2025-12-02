@@ -5,10 +5,13 @@
 
 typedef struct
 {
-    QueueHandle_t event_queue;
-    uint8_t command_data;
-    i2c_slave_dev_handle_t handle;
+    uint8_t analog_data_buffer[sizeof(int)];
+    uint8_t analog_received_buffer[sizeof(int)];
+    uint8_t request_cmd_data[1]; 
+    uint8_t command_data[1];
 } i2c_context_slave;
+
+
 
 typedef enum
 {

@@ -45,9 +45,6 @@ void pwmControlSignal(void)
                     ledc_set_duty(LEDC_MODE, outputs[i].pwm_channel, outputs[i].voltage_duty);
                     ledc_update_duty(LEDC_MODE, outputs[i].pwm_channel);
 
-                    ESP_LOGI("PID", "Alvo: 10.0V | Medido: %.2fV | Duty: %lu | Erro: %.2fV",
-                             outputs[i].current_voltage, outputs[i].current_duty, 10.0f - outputs[i].voltage_duty);
-
                     outputs[i].voltage_duty += 50;
 
                     if (outputs[i].voltage_duty >= 7145)
@@ -57,9 +54,6 @@ void pwmControlSignal(void)
                 {
                     ledc_set_duty(LEDC_MODE, outputs[i].pwm_channel, outputs[i].current_duty);
                     ledc_update_duty(LEDC_MODE, outputs[i].pwm_channel);
-
-                    ESP_LOGI("PID", "Alvo: 10.0V | Medido: %.2fV | Duty: %lu | Erro: %.2fV",
-                             outputs[i].current_voltage, outputs[i].current_duty, 10.0f - outputs[i].current_voltage);
 
                     outputs[i].current_duty += 50;
 
