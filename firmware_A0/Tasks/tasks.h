@@ -3,6 +3,6 @@
 
 #include "../global/global.h"
 
-extern SemaphoreHandle_t xMutexWriteBuffer;
+extern SemaphoreHandle_t xMutexWriteAndReadBuffer;
 
 #endif

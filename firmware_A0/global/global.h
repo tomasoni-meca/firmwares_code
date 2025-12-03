@@ -26,6 +26,7 @@
 #include "../includes/control_out.h"
 #include "../includes/i2c_slave.h"
 #include "../includes/hi_master.h"
+#include "../includes/read_and_write_slave.h"
 
 // Structs:
 #include "../structs/ST_OutChannels.h"
@@ -62,14 +63,18 @@
 #define MAX_QUANT_MODULO_IN_ANALOG 4
 #define MAX_QUANT_IN_ANALOG_POR_MODULO 4
 
-#define READ_COMMAND (0x30)
-#define WRITE_COMMAND (0x20)
-#define MASTER_FOUND (0x50)
-#define ANALOG_IDENTIFIER (0x51)
+#define MASTER_FOUND (0x60)
+#define ANALOG_IDENTIFIER (0x61)
 #define CERTIFIED (0x60)
+
+#define MODE_0_20mA (0x10)
+#define MODE_4_20mA (0x20)
+#define MODE_0_10V (0x30)
+#define MODE_2_10V (0x40)
+#define MODE_MINUS_10_10V (0x50)
 
 // Declaração de structs globais:
 extern output_channel_t outputs[NUM_OUTPUTS];
 extern i2c_context_slave *i2c_ctx;
-
+extern slave_mode_execution_t slave_mode;
 #endif

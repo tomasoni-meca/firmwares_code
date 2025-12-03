@@ -1,3 +1,3 @@
 #include "tasks.h"
 
-SemaphoreHandle_t xMutexWriteBuffer = NULL;
+SemaphoreHandle_t xMutexWriteAndReadBuffer = NULL;

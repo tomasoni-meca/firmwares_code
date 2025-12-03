@@ -93,5 +93,5 @@ void init_i2c()
                                        128,
                                        0));
 
-    xMutexWriteBuffer = xSemaphoreCreateMutex();
+    xMutexWriteAndReadBuffer = xSemaphoreCreateMutex();
 }

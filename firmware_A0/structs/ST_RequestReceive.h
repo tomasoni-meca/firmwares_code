@@ -11,12 +11,14 @@ typedef struct
     uint8_t command_data[1];
 } i2c_context_slave;
 
-
-
 typedef enum
 {
-    REQUEST,
-    RECEIVE,
-} i2c_type_event;
+    NON_INITIALIZED,
+    MODE_0_20mA,
+    MODE_4_20mA,
+    MODE_0_10V,
+    MODE_2_10V,
+    MODE_MINUS_10_10V,
+} slave_mode_execution_t;
 
 #endif
