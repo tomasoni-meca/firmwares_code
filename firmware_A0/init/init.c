@@ -4,41 +4,29 @@ output_channel_t outputs[NUM_OUTPUTS] = {
     {
         .pwm_channel = LEDC_CHANNEL_0,
         .tag = "VOUT_0",
-        .mode = 1,
         .gpio_num = 4,
         .voltage_duty = 1112,
-        .current_duty = 0,
-        .enabled = 1,
     },
 
     {
         .pwm_channel = LEDC_CHANNEL_1,
         .tag = "VOUT_1",
-        .mode = 1,
         .gpio_num = 5,
         .voltage_duty = 1112,
-        .current_duty = 0,
-        .enabled = 1,
     },
 
     {
         .pwm_channel = LEDC_CHANNEL_2,
         .tag = "VOUT_2",
-        .mode = 1,
         .gpio_num = 6,
         .voltage_duty = 1112,
-        .current_duty = 0,
-        .enabled = 1,
     },
 
     {
         .pwm_channel = LEDC_CHANNEL_3,
         .tag = "VOUT_3",
-        .mode = 1,
         .gpio_num = 7,
         .voltage_duty = 1112,
-        .current_duty = 0,
-        .enabled = 1,
     },
 };
 

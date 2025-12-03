@@ -5,5 +5,5 @@
 
 
 int slave_read_buffer(uint8_t *rx_cmd);
-esp_err_t slave_write_buffer(uint8_t tx_data);
+esp_err_t slave_write_buffer(uint8_t *tx_data);
 #endif

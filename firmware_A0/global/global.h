@@ -64,8 +64,8 @@
 #define MAX_QUANT_IN_ANALOG_POR_MODULO 4
 
 #define MASTER_FOUND (0x60)
-#define ANALOG_IDENTIFIER (0x61)
-#define CERTIFIED (0x60)
+#define CERTIFIED (0x61)
+#define ANALOG_IDENTIFIER (0x62)
 
 #define MODE_0_20mA (0x10)
 #define MODE_4_20mA (0x20)

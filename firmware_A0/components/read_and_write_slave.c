@@ -13,15 +13,14 @@ int slave_read_buffer(uint8_t *rx_cmd)
     return data_received;
 }
 
-esp_err_t slave_write_buffer(uint8_t tx_data)
+esp_err_t slave_write_buffer(uint8_t *tx_data)
 {
-    esp_err_t ret;
     if (xSemaphoreTake(xMutexWriteAndReadBuffer, pdMS_TO_TICKS(50)))
     {
-        ret = i2c_slave_write_buffer(I2C_SLAVE_NUM, &tx_data, sizeof(tx_data), 50 / portTICK_PERIOD_MS);
-    
-        xSemaphoreGive(xMutexWriteAndReadBuffer);
-    }
-    return ret;
-}
+      esp_err_t  ret = i2c_slave_write_buffer(I2C_SLAVE_NUM, tx_data, sizeof(tx_data), 50 / portTICK_PERIOD_MS);
 
+        xSemaphoreGive(xMutexWriteAndReadBuffer);
+        return ret;
+    }
+    return ESP_FAIL;
+}
