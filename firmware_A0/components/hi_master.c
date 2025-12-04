@@ -22,9 +22,9 @@ void hi_master(void)
             ESP_LOGW("DEBUG", "MASTER ME CERTIFICOU");
             if (!masterFound)
             {
-                outputs->current_duty = (int32_t)i2c_ctx->command_data[1];
+                outputs->current_duty = i2c_ctx->command_data[1];
                 outputs->mode = i2c_ctx->command_data[2];
-                outputs->enabled = (int32_t)i2c_ctx->command_data[3];
+                outputs->enabled = i2c_ctx->command_data[3];
                 ESP_LOGI("DEBUG", "current_duty: %lld | mode: %d | enabled: %d", outputs->current_duty, outputs->mode, outputs->enabled);
                 pwm_init_all();
                 ESP_LOGI("DEBUG", "CRIANDO TAREFA PRINCIPAL DE POOLING DE DADOS");
