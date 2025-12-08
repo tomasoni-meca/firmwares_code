@@ -8,7 +8,7 @@ void veriftyModeAndIsEnable() {
     {
         if (outputs[i].enabled == 1)
         {
-            if (outputs[i].mode == 0)
+            if (outputs[i].modeReceivedMaster == 0)
             {
 
                 ledc_set_duty(LEDC_MODE, outputs[i].pwm_channel, outputs[i].voltage_duty);
@@ -39,7 +39,7 @@ void pwmControlSignal(void)
 
             if (outputs[i].enabled == 1)
             {
-                if (outputs[i].mode == 0)
+                if (outputs[i].modeReceivedMaster== 0)
                 {
 
                     ledc_set_duty(LEDC_MODE, outputs[i].pwm_channel, outputs[i].voltage_duty);

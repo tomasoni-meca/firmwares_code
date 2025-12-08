@@ -9,10 +9,11 @@ typedef struct
   int pwm_channel;
   int gpio_num;
   const char *tag;
-  slave_mode_execution_t mode;
-  int32_t voltage_duty;
-  int32_t current_duty;
-  int enabled;
+  slave_mode_execution_t mode_table;
+  int16_t voltage_duty;
+  int16_t current_duty;
+  uint8_t enabled;
+  uint8_t modeReceivedMaster;
 } output_channel_t;
 
 
