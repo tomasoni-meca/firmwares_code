@@ -5,30 +5,38 @@ output_channel_t outputs[NUM_OUTPUTS] = {
         .pwm_channel = LEDC_CHANNEL_0,
         .tag = "VOUT_0",
         .gpio_num = 4,
-        .voltage_duty = 1112,
     },
 
     {
         .pwm_channel = LEDC_CHANNEL_1,
         .tag = "VOUT_1",
         .gpio_num = 5,
-        .voltage_duty = 1112,
     },
 
     {
         .pwm_channel = LEDC_CHANNEL_2,
         .tag = "VOUT_2",
         .gpio_num = 6,
-        .voltage_duty = 1112,
     },
 
     {
         .pwm_channel = LEDC_CHANNEL_3,
         .tag = "VOUT_3",
         .gpio_num = 7,
-        .voltage_duty = 1112,
     },
 };
+
+void initializeConfigsToSlave(output_channel_t out_channel)
+{
+    int i;
+
+    for (i = 0; i < NUM_OUTPUTS; i++)
+    {
+        outputs.current_duty[i] = out_channel.current_duty;
+        outputs.initialMode[i] = out_channel.initialMode;
+        outputs.enabled[i] = out_channel.enabled;
+    }
+}
 
 void pwm_init_all(void)
 {

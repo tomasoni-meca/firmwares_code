@@ -72,9 +72,11 @@
 #define MODE_0_10V (0x30)
 #define MODE_2_10V (0x40)
 #define MODE_MINUS_10_10V (0x50)
+#define ENABLE_OFF (0x60)
+#define ENABLE_ON (0x60)
 
 // Declaração de structs globais:
 extern output_channel_t outputs[NUM_OUTPUTS];
 extern i2c_context_slave *i2c_ctx;
-extern slave_mode_execution_t slave_mode;
+extern slave_mode_execution_t action_slave;
 #endif
