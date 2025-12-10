@@ -4,5 +4,5 @@
 #include "../global/global.h"
 
 extern SemaphoreHandle_t xMutexWriteAndReadBuffer;
-
+extern SemaphoreHandle_t xMutexUpdateAndSetDuty;
 #endif

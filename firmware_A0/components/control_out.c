@@ -1,68 +1,71 @@
 #include "../global/global.h"
 
-void veriftyModeAndIsEnable() {
+channel_status veriftyModeAndIsEnable(uint8_t mode, uint8_t channel)
+{
+    if (channel >= NUM_OUTPUTS)
+        return CH_INVALID_CHANNEL;
 
-    int i;
-    
-    for (i = 0; i < NUM_OUTPUTS; i++)
+    if (outputs[channel].enabled == 0)
+        return CH_DISABLED;
+
+    switch (mode)
     {
-        if (outputs[i].enabled == 1)
-        {
-            if (outputs[i].modeReceivedMaster == 0)
-            {
 
-                ledc_set_duty(LEDC_MODE, outputs[i].pwm_channel, outputs[i].voltage_duty);
-                ledc_update_duty(LEDC_MODE, outputs[i].pwm_channel);
-            }
-            else
-            {
-                ledc_set_duty(LEDC_MODE, outputs[i].pwm_channel, outputs[i].current_duty);
-                ledc_update_duty(LEDC_MODE, outputs[i].pwm_channel);
-            }
-        }
-        else 
-            break;
-        vTaskDelay(pdMS_TO_TICKS(5));
+    case MODE_0_10V:
+
+        break;
+
+    case MODE_2_10V:
+
+        break;
+
+    case MODE_MINUS_10_10V:
+
+        break;
+
+    case MODE_0_20mA:
+
+        break;
+
+    case MODE_4_20mA:
+
+        break;
+
+    default:
+
+        break;
     }
+
+    return CH_SUCCESS;
 }
 
-void pwmControlSignal(void)
+void pwmControlSignal(int16_t dutyAlvo, int16_t dutyAtual, int channel)
 {
-    int i;
+    /*
+        Aqui nesta função haverá a alteração de duty com base no modo escolhido, lembrando que apenas uma variável irá aumentar ou diminuir o duty.
+        Neste caso iremos realizar o calculo da banda morta para chegarmos onde queremos com relação ao valor de saída analógica
+        uma variável chamada genéricamente de "duty" irá ser alterada a cada ciclo do laço enquanto para realizar a alteração deste valor
+    */
+    int16_t erroMAx = dutyAlvo - dutyAtual;
+    int16_t duty_step = 1112;
+    int16_t dutyAnterior = 0;
+    int bandaMorta = 200;
 
-    veriftyModeAndIsEnable();
-
-    for (;;)
+    while (abs(erroMAx) > bandaMorta)
     {
-        for (i = 0; i < NUM_OUTPUTS; i++)
+        if (erroMAx > 0)
+            dutyAtual += 1112;
+        else
+           dutyAtual -= 1112;
+
+        if (dutyAtual != dutyAnterior)
         {
-
-            if (outputs[i].enabled == 1)
-            {
-                if (outputs[i].modeReceivedMaster== 0)
-                {
-
-                    ledc_set_duty(LEDC_MODE, outputs[i].pwm_channel, outputs[i].voltage_duty);
-                    ledc_update_duty(LEDC_MODE, outputs[i].pwm_channel);
-
-                    outputs[i].voltage_duty += 50;
-
-                    if (outputs[i].voltage_duty >= 7145)
-                        outputs[i].voltage_duty = 1112;
-                }
-                else
-                {
-                    ledc_set_duty(LEDC_MODE, outputs[i].pwm_channel, outputs[i].current_duty);
-                    ledc_update_duty(LEDC_MODE, outputs[i].pwm_channel);
-
-                    outputs[i].current_duty += 50;
-
-                    if (outputs[i].current_duty >= 7145)
-                        outputs[i].current_duty = 1112;
-                }
-            }
-            vTaskDelay(pdMS_TO_TICKS(25));
+            setAndUpdateduty(dutyAtual, channel);
+            dutyAnterior = dutyAtual;
         }
-        vTaskDelay(pdMS_TO_TICKS(50));
+
+        erroMAx = dutyAlvo - dutyAtual;
+
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }

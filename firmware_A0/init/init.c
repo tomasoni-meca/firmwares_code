@@ -28,18 +28,14 @@ output_channel_t outputs[NUM_OUTPUTS] = {
 
 void initializeConfigsToSlave(output_channel_t out_channel)
 {
-    int i;
-
-    for (i = 0; i < NUM_OUTPUTS; i++)
-    {
-        outputs.current_duty[i] = out_channel.current_duty;
-        outputs.initialMode[i] = out_channel.initialMode;
-        outputs.enabled[i] = out_channel.enabled;
-    }
+    outputs->current_duty = out_channel.current_duty;
+    outputs->modeReceivedMaster = out_channel.modeReceivedMaster;
+    outputs->enabled = out_channel.enabled;
 }
 
 void pwm_init_all(void)
 {
+
     // Configurar timer (comum a todos os canais)
     ledc_timer_config_t ledc_timer = {
         .speed_mode = LEDC_LOW_SPEED_MODE,
@@ -63,6 +59,8 @@ void pwm_init_all(void)
             .hpoint = 0};
         ESP_ERROR_CHECK(ledc_channel_config(&ledc_channel));
     }
+
+    xMutexUpdateAndSetDuty = xSemaphoreCreateMutex();
 }
 
 void init_i2c()

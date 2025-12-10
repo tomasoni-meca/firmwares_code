@@ -27,6 +27,7 @@
 #include "../includes/i2c_slave.h"
 #include "../includes/hi_master.h"
 #include "../includes/read_and_write_slave.h"
+#include "../includes/duty.h"
 
 // Structs:
 #include "../structs/ST_OutChannels.h"
@@ -79,4 +80,5 @@
 extern output_channel_t outputs[NUM_OUTPUTS];
 extern i2c_context_slave *i2c_ctx;
 extern slave_mode_execution_t action_slave;
+
 #endif

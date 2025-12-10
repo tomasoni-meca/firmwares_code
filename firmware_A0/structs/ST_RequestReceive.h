@@ -7,7 +7,7 @@ typedef struct
 {
     uint8_t analog_data_buffer[5];
     uint8_t analog_received_buffer[sizeof(int)];
-    uint8_t request_cmd_data[1];
+    uint8_t request_cmd_data[5];
     uint8_t command_data[5];
 } i2c_context_slave;
 
@@ -25,10 +25,18 @@ typedef enum
     CMD_READ_ENABLE = 0x12,
 
     // ====== READ ANALOG CHANNELS (0x40–0x4F) ======
-    CMD_READ_CH0 = 0x40,
-    CMD_READ_CH1 = 0x41,
-    CMD_READ_CH2 = 0x42,
-    CMD_READ_CH3 = 0x43,
+    CMD_READ_CH0 = 0x00,
+    CMD_READ_CH1 = 0x01,
+    CMD_READ_CH2 = 0x02,
+    CMD_READ_CH3 = 0x03,
 } slave_mode_execution_t;
+
+typedef enum {
+    CH_SUCCESS = 1,
+    CH_INVALID_CHANNEL,
+    CH_DISABLED,
+    CH_INVALID_MODE,
+    CH_NON_INITIALIZED,
+} channel_status;
 
 #endif

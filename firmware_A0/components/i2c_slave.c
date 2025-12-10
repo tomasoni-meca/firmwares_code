@@ -13,20 +13,19 @@ uint8_t whyChannelToMasterRead(uint8_t channel)
 
 void i2c_slave_task(void *arg)
 {
-    /*uint8_t tx_data[4] = {0xAA, 0xEE, 0xFF, 0xDD};
-    uint8_t rx_cmd[1];*/
-
     /*
         ORGANIZE A ESTRUTURA CONDICIONAL DE MODO QUE FIQUE FÁCIL DE ENTENDER E APLICAR NOVAS FUNÇÕES CASO NECESSÁRIO
         FOQUE NO TRIÂNGULO, NO SUCINTO E NÃO NO QUADRADO E COMPLEXO.
-        
-        AS FUNÇÃO ABAIXO É APENAS UM ESQUELETO, QUE IRÁ TER SUAS IMPLEMENTAÇÕES REALIZADAS AOS POUCOS, LOGO, ORGANIZE DA MELHOR MANEIRA POSSÍVEL 
+
+        AS FUNÇÕES ABAIXO SÃO APENAS UM ESQUELETO, QUE IRÃO TER SUAS IMPLEMENTAÇÕES REALIZADAS AOS POUCOS, LOGO, ORGANIZE DA MELHOR MANEIRA POSSÍVEL
     */
+    uint8_t cmd = 0;
+    channel_status channel_state = NON_INITIALIZED;
+    static bool writeToMaster = false;
+    uint8_t mode_in_channel, mode;
 
     while (true)
     {
-        uint8_t cmd;
-        static bool writeToMaster = false;
 
         int len = slave_read_buffer(i2c_ctx->command_data);
 
@@ -50,7 +49,13 @@ void i2c_slave_task(void *arg)
 
             case CMD_READ_VALUE:
             {
+                whyChannelToMasterRead(i2c_ctx->command_data[1]);
 
+                /*
+                AQUI HAVERÁ UMA FUNÇÃO AUXILIXAR QUE RETORNARÁ OS DADOS LIDOS JA CONVERTIDOS
+                */
+
+                writeToMaster = true;
                 break;
             }
 
@@ -73,36 +78,13 @@ void i2c_slave_task(void *arg)
                 /*Neste case, falta implementar a forma sobre como deverá ser alterado o modo, sabendo que o duty deverá ser regulado diretamente no bare-metal
                     ainda não esta claro a forma de implementar a mudança de modos.
                 */
-                uint8_t mode_channel;
                 mode_in_channel = whyChannelToMasterRead(i2c_ctx->command_data[2]);
+                mode = i2c_ctx->command_data[1];
 
-                switch (i2c_ctx->command_data[1])
-                {
+                channel_state = veriftyModeAndIsEnable(mode, mode_in_channel);
 
-                case MODE_0_10V:
-
-                    break;
-
-                case MODE_2_10V:
-
-                    break;
-
-                case MODE_MINUS_10_10V:
-
-                    break;
-
-                case MODE_0_20mA:
-
-                    break;
-
-                case MODE_4_20mA:
-
-                    break;
-
-                default:
-
-                    break;
-                }
+                if (channel_state != CH_SUCCESS)
+                    ESP_LOGE("DEBUG", "ERRO: %d", channel_state);
 
                 break;
             }
@@ -115,33 +97,34 @@ void i2c_slave_task(void *arg)
 
                 uint8_t enable;
 
-                switch (i2c_ctx->command_data[1])
-                {
-                case ENABLE_ON:
-                {
-                }
+                /* switch (i2c_ctx->command_data[1])
+                 {
+                 case ENABLE_ON:
+                 {
+                 }
 
-                break;
+                 break;
 
-                case ENABLE_OFF:
-                {
+                 case ENABLE_OFF:
+                 {
 
-                    break;
-                }
+                     break;
+                 }
 
-                default:
-                    break;
-                }
-
+                 default:
+                     break;
+                 }
+                 */
                 break;
             }
 
             default:
                 break;
             }
+
             if (writeToMaster)
             {
-                i2c_slave_write_buffer(I2C_SLAVE_NUM, tx_data, sizeof(tx_data), 10 / portTICK_PERIOD_MS);
+                i2c_slave_write_buffer(I2C_SLAVE_NUM, i2c_ctx->request_cmd_data, sizeof(i2c_ctx->request_cmd_data), 10 / portTICK_PERIOD_MS);
                 writeToMaster = false;
             }
         }
