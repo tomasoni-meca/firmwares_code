@@ -81,6 +81,8 @@ void i2c_slave_task(void *arg)
                 mode_in_channel = whyChannelToMasterRead(i2c_ctx->command_data[2]);
                 mode = i2c_ctx->command_data[1];
 
+                ESP_LOGI("DEBUG", "MODO: %d | Canal: %d", mode, mode_in_channel);
+
                 channel_state = veriftyModeAndIsEnable(mode, mode_in_channel);
 
                 if (channel_state != CH_SUCCESS)

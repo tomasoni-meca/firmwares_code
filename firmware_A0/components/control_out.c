@@ -12,23 +12,23 @@ channel_status veriftyModeAndIsEnable(uint8_t mode, uint8_t channel)
     {
 
     case MODE_0_10V:
-
+        ESP_LOGW("DEBUG", "MASTER PEDIU 0 A 10V: %d", mode);
         break;
 
     case MODE_2_10V:
-
+        ESP_LOGW("DEBUG", "MASTER PEDIU 2 A 10V: %d", mode);
         break;
 
     case MODE_MINUS_10_10V:
-
-        break;
+        ESP_LOGW("DEBUG", "MASTER PEDIU -10 A 10V: %d", mode);
+        break;  
 
     case MODE_0_20mA:
-
+        ESP_LOGW("DEBUG", "MASTER PEDIU 0 A 20mA: %d", mode);
         break;
 
     case MODE_4_20mA:
-
+        ESP_LOGW("DEBUG", "MASTER PEDIU 4 A 20mA: %d", mode);
         break;
 
     default:
