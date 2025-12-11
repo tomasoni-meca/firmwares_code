@@ -23,12 +23,10 @@ void i2c_slave_task(void *arg)
     channel_status channel_state = NON_INITIALIZED;
     static bool writeToMaster = false;
     uint8_t mode_in_channel, mode;
-
     while (true)
     {
 
-        int len = slave_read_buffer(i2c_ctx->command_data);
-
+        int len = slave_read_buffer(i2c_ctx->command_data, sizeof(i2c_ctx->command_data));
         if (len > 0)
         {
             if (xSemaphoreTake(xMutexWriteAndReadBuffer, pdMS_TO_TICKS(10)))
@@ -83,7 +81,7 @@ void i2c_slave_task(void *arg)
 
                 ESP_LOGI("DEBUG", "MODO: %d | Canal: %d", mode, mode_in_channel);
 
-                channel_state = veriftyModeAndIsEnable(mode, mode_in_channel);
+                channel_state = setMode(mode, mode_in_channel);
 
                 if (channel_state != CH_SUCCESS)
                     ESP_LOGE("DEBUG", "ERRO: %d", channel_state);

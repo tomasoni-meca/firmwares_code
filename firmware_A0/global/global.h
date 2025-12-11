@@ -28,6 +28,7 @@
 #include "../includes/hi_master.h"
 #include "../includes/read_and_write_slave.h"
 #include "../includes/duty.h"
+#include "../includes/convert_to_the_output.h"
 
 // Structs:
 #include "../structs/ST_OutChannels.h"
@@ -75,6 +76,15 @@
 #define MODE_MINUS_10_10V (0x50)
 #define ENABLE_OFF (0x60)
 #define ENABLE_ON (0x60)
+
+#define MAX_DUTY 8191;
+
+extern analog_range MAX_0_20mA;
+extern analog_range MAX_4_20mA;
+extern analog_range MAX_0_10V;
+extern analog_range MAX_2_10V;
+extern analog_range MAX_2_10V;
+extern analog_range MAX_MINUS_10_10V;
 
 // Declaração de structs globais:
 extern output_channel_t outputs[NUM_OUTPUTS];

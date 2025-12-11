@@ -9,3 +9,13 @@ void setAndUpdateduty(int16_t duty_value, int channel)
         xSemaphoreGive(xMutexUpdateAndSetDuty);
     }
 }
+
+uint32_t getDuty(int channel)
+{
+    if (xSemaphoreTake(xMutexUpdateAndSetDuty, pdMS_TO_TICKS(50)))
+    {
+        uint32_t dt = ledc_get_duty(LEDC_MODE, channel);
+        xSemaphoreGive(xMutexUpdateAndSetDuty);
+    }
+    return dt;
+}

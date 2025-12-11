@@ -28,9 +28,13 @@ output_channel_t outputs[NUM_OUTPUTS] = {
 
 void initializeConfigsToSlave(output_channel_t out_channel)
 {
-    outputs->current_duty = out_channel.current_duty;
-    outputs->modeReceivedMaster = out_channel.modeReceivedMaster;
-    outputs->enabled = out_channel.enabled;
+    int i;
+    for (i = 0; i < NUM_OUTPUTS; i++)
+    {
+        outputs[i].current_duty = out_channel.current_duty;
+        outputs[i].modeReceivedMaster = out_channel.modeReceivedMaster;
+        outputs[i].enabled = out_channel.enabled;
+    }
 }
 
 void pwm_init_all(void)
@@ -83,8 +87,8 @@ void init_i2c()
 
     ESP_ERROR_CHECK(i2c_param_config(I2C_SLAVE_NUM, &conf_slave));
     ESP_ERROR_CHECK(i2c_driver_install(I2C_SLAVE_NUM, I2C_MODE_SLAVE,
-                                       128,
-                                       128,
+                                       256,
+                                       256,
                                        0));
 
     xMutexWriteAndReadBuffer = xSemaphoreCreateMutex();

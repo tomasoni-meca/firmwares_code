@@ -6,10 +6,16 @@
 
 typedef struct
 {
+  float max;
+  float min;
+} analog_range;
+
+typedef struct
+{
   int pwm_channel;
   int gpio_num;
   const char *tag;
-  slave_mode_execution_t mode_table;
+  analog_range range;
   int16_t voltage_duty;
   int16_t amperage_duty;
   int16_t current_duty;
@@ -17,5 +23,4 @@ typedef struct
   uint8_t modeReceivedMaster;
 } output_channel_t;
 
-
-#endif 
+#endif

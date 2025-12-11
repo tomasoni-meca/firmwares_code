@@ -5,5 +5,5 @@
 #include "../structs/ST_RequestReceive.h"
 
 void pwmControlSignal(int16_t max, int16_t min, int channel);
-channel_status veriftyModeAndIsEnable(uint8_t mode, uint8_t channel);
+channel_status setMode(uint8_t mode, uint8_t channel);
 #endif
