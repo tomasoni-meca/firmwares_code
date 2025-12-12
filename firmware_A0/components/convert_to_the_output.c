@@ -3,7 +3,7 @@
 
 uint32_t normalized_out(float nOut, analog_range r)
 {
-    uint32_t normalized;
+    int16_t normalized;
     normalized = (nOut - r.min)  / (r.max - r.min);
     return normalized;
 }

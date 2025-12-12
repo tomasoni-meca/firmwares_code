@@ -1,6 +1,6 @@
 #include "../includes/duty.h"
 
-void setAndUpdateduty(int16_t duty_value, int channel)
+void setAndUpdateduty(uint32_t duty_value, int channel)
 {
     if (xSemaphoreTake(xMutexUpdateAndSetDuty, pdMS_TO_TICKS(50)))
     {
@@ -12,9 +12,10 @@ void setAndUpdateduty(int16_t duty_value, int channel)
 
 uint32_t getDuty(int channel)
 {
+    uint32_t dt = 0;
     if (xSemaphoreTake(xMutexUpdateAndSetDuty, pdMS_TO_TICKS(50)))
     {
-        uint32_t dt = ledc_get_duty(LEDC_MODE, channel);
+        dt = ledc_get_duty(LEDC_MODE, channel);
         xSemaphoreGive(xMutexUpdateAndSetDuty);
     }
     return dt;

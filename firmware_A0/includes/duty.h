@@ -3,7 +3,7 @@
 
 #include "../global/global.h"
 
-void setAndUpdateduty(int16_t duty_value, int channel);
+void setAndUpdateduty(uint32_t duty_value, int channel);
 uint32_t getDuty(int channel);
 
 #endif

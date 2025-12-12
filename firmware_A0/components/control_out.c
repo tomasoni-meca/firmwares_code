@@ -62,28 +62,39 @@ channel_status setMode(uint8_t mode, uint8_t channel)
     return CH_SUCCESS;
 }
 
-void pwmControlSignal(int16_t dutyAlvo, int16_t dutyAtual, int channel)
+void setDuty(float value, uint8_t channel)
 {
-    int16_t erroMAx = dutyAlvo - dutyAtual;
-    int16_t duty_step = 1112;
-    int16_t dutyAnterior = 0;
-    int bandaMorta = 200;
+    uint32_t normalizedDuty = normalized_out(value, outputs[channel].range);
+    uint32_t finalDuty = normalizedDuty * MAX_DUTY;
+    uint32_t actualDuty = getDuty(channel);
+    pwmControlSignal(finalDuty, actualDuty, channel);
+
+}
+
+void pwmControlSignal(uint32_t dutyAlvo, uint32_t dutyAtual, int channel)
+{
+    uint32_t erroMAx = dutyAlvo - dutyAtual;
+    uint32_t duty_step = 1112;
+    uint32_t dutyAnterior = 0;
+    uint32_t bandaMorta = 200;
+    uint32_t duty_cmd = 0;
 
     while (abs(erroMAx) > bandaMorta)
     {
-        if (erroMAx > 0)
-            dutyAtual += 1112;
-        else
-            dutyAtual -= 1112;
-
+        
         if (dutyAtual != dutyAnterior)
         {
             setAndUpdateduty(dutyAtual, channel);
             dutyAnterior = dutyAtual;
         }
-
+        
+        if (duty_cmd > 0)
+            dutyAtual += 1112;
+        else
+            dutyAtual -= 1112;
+            
         erroMAx = dutyAlvo - dutyAtual;
-
+        duty_cmd = erroMAx;
         vTaskDelay(pdMS_TO_TICKS(10));
     }
 }

@@ -22,7 +22,7 @@ void i2c_slave_task(void *arg)
     uint8_t cmd = 0;
     channel_status channel_state = NON_INITIALIZED;
     static bool writeToMaster = false;
-    uint8_t mode_in_channel, mode;
+    uint8_t in_channel, mode;
     while (true)
     {
 
@@ -76,12 +76,25 @@ void i2c_slave_task(void *arg)
                 /*Neste case, falta implementar a forma sobre como deverá ser alterado o modo, sabendo que o duty deverá ser regulado diretamente no bare-metal
                     ainda não esta claro a forma de implementar a mudança de modos.
                 */
-                mode_in_channel = whyChannelToMasterRead(i2c_ctx->command_data[2]);
                 mode = i2c_ctx->command_data[1];
+                in_channel = whyChannelToMasterRead(i2c_ctx->command_data[2]);
 
-                ESP_LOGI("DEBUG", "MODO: %d | Canal: %d", mode, mode_in_channel);
+                ESP_LOGI("DEBUG", "MODO: %d | Canal: %d", mode, in_channel);
 
-                channel_state = setMode(mode, mode_in_channel);
+                channel_state = setMode(mode, in_channel);
+
+                if (channel_state != CH_SUCCESS)
+                    ESP_LOGE("DEBUG", "ERRO: %d", channel_state);
+
+                break;
+            }
+
+            case CMD_SET_DUTY:
+            {
+                float data_duty = i2c_ctx->command_data[1];
+                in_channel = whyChannelToMasterRead(i2c_ctx->command_data[2]);
+
+                setDuty(data_duty, in_channel);
 
                 if (channel_state != CH_SUCCESS)
                     ESP_LOGE("DEBUG", "ERRO: %d", channel_state);

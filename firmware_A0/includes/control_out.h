@@ -4,6 +4,7 @@
 #include "../global/global.h"
 #include "../structs/ST_RequestReceive.h"
 
-void pwmControlSignal(int16_t max, int16_t min, int channel);
+void pwmControlSignal(uint32_t dutyAlvo, uint32_t dutyAtual, int channel);
 channel_status setMode(uint8_t mode, uint8_t channel);
+void setDuty(float value, uint8_t channel);
 #endif
