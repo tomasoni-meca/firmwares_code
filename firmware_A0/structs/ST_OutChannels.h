@@ -6,8 +6,8 @@
 
 typedef struct
 {
-  float max;
   float min;
+  float max;
 } analog_range;
 
 typedef struct

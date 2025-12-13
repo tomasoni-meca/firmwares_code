@@ -1,9 +1,10 @@
 #include "../includes/convert_to_the_output.h"
 #include "../structs/ST_OutChannels.h"
 
-uint32_t normalized_out(float nOut, analog_range r)
+float normalized_out(float nOut, analog_range r)
 {
-    int16_t normalized;
+    float normalized = 0;
     normalized = (nOut - r.min)  / (r.max - r.min);
-    return normalized;
+    ESP_LOGI("DEBUG", "VALOR DO RANGE: MAX %f | MIN: %f | NORMALIZED: %f", r.max, r.min, normalized);
+    return (float)normalized;
 }

@@ -64,37 +64,48 @@ channel_status setMode(uint8_t mode, uint8_t channel)
 
 void setDuty(float value, uint8_t channel)
 {
-    uint32_t normalizedDuty = normalized_out(value, outputs[channel].range);
-    uint32_t finalDuty = normalizedDuty * MAX_DUTY;
-    uint32_t actualDuty = getDuty(channel);
-    pwmControlSignal(finalDuty, actualDuty, channel);
+    float normalizedDuty = normalized_out(value, outputs[channel].range);
 
+    uint32_t finalDuty = (uint32_t)(normalizedDuty * 8191);
+    uint32_t actualDuty = getDuty(channel);
+    ESP_LOGI("DEBUG", "VALOR DE  FINAL DUTY: %u | ACTUAL DUTY: %u | NORMALIZED: %f", finalDuty, actualDuty, normalizedDuty);
+    pwmControlSignal(finalDuty, actualDuty, channel);
 }
 
-void pwmControlSignal(uint32_t dutyAlvo, uint32_t dutyAtual, int channel)
+void pwmControlSignal(uint32_t dutyTarget, uint32_t dutyAtual, int channel)
 {
-    uint32_t erroMAx = dutyAlvo - dutyAtual;
-    uint32_t duty_step = 1112;
-    uint32_t dutyAnterior = 0;
-    uint32_t bandaMorta = 200;
-    uint32_t duty_cmd = 0;
+    const uint32_t DUTY_MAX = 8191;
+    const uint32_t duty_step = 800;
+    const uint32_t bandaMorta = 200;
 
-    while (abs(erroMAx) > bandaMorta)
+    int64_t erro;
+    int64_t erroAbs;
+
+    while (1)
     {
-        
-        if (dutyAtual != dutyAnterior)
-        {
-            setAndUpdateduty(dutyAtual, channel);
-            dutyAnterior = dutyAtual;
-        }
-        
-        if (duty_cmd > 0)
-            dutyAtual += 1112;
+        // erro SEM underflow
+        erro = (int64_t)dutyTarget - (int64_t)dutyAtual;
+        erroAbs = llabs(erro);
+
+        if (erroAbs <= bandaMorta)
+            break;
+
+        if (erro > 0)
+            dutyAtual += duty_step;
         else
-            dutyAtual -= 1112;
-            
-        erroMAx = dutyAlvo - dutyAtual;
-        duty_cmd = erroMAx;
+            dutyAtual -= duty_step;
+
+        // saturação ANTES de aplicar
+        if (dutyAtual > dutyTarget)
+            dutyAtual = dutyTarget;
+
+        
+        setAndUpdateduty(0, channel);
+
+        ESP_LOGI("DEBUG",
+                 "DUTY ATUAL: %u | ERRO: %lld",
+                 dutyAtual, erro);
+
         vTaskDelay(pdMS_TO_TICKS(10));
     }
 }

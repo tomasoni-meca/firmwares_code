@@ -91,13 +91,12 @@ void i2c_slave_task(void *arg)
 
             case CMD_SET_DUTY:
             {
+                ESP_LOGI("DEBUG", "VO SETA O DUTY CARAIO");
+
                 float data_duty = i2c_ctx->command_data[1];
                 in_channel = whyChannelToMasterRead(i2c_ctx->command_data[2]);
-
+                ESP_LOGI("DEBUG", "DUTY: %f | Canal: %d", data_duty, in_channel);
                 setDuty(data_duty, in_channel);
-
-                if (channel_state != CH_SUCCESS)
-                    ESP_LOGE("DEBUG", "ERRO: %d", channel_state);
 
                 break;
             }
