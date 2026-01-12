@@ -11,7 +11,7 @@ void hi_master(void)
     while (!masterFound)
     {
         ESP_LOGW("DEBUG", "BUSCANDO PRIMEIROS COMANDOS...");
-        uint8_t len = slave_read_buffer(i2c_ctx->command_data, 5 + 1);
+        uint8_t len = slave_read_buffer(i2c_ctx->command_data, 4 + 1);
 
         if (len >= 1 && i2c_ctx->command_data[0] == MASTER_FOUND)
         {
@@ -23,17 +23,17 @@ void hi_master(void)
             ESP_LOGW("DEBUG", "MASTER ME CERTIFICOU");
             if (!masterFound)
             {
-                uint8_t temp[5]; // ou o tamanho real do comando
+                uint8_t temp[4]; // ou o tamanho real do comando
                 if (xSemaphoreTake(xMutexWriteAndReadBuffer, pdMS_TO_TICKS(10)))
                 {
-                    ESP_LOGI("MASTER", "Enviado para slave: [%02X][%02X][%02X][%02X][%02X]",
-                             i2c_ctx->command_data[0], i2c_ctx->command_data[1], i2c_ctx->command_data[2], i2c_ctx->command_data[3], i2c_ctx->command_data[4]);
-                    memcpy(temp, i2c_ctx->command_data, 5);
+                    ESP_LOGI("MASTER", "Enviado para slave: [%02X][%02X][%02X][%02X]",
+                             i2c_ctx->command_data[0], i2c_ctx->command_data[1], i2c_ctx->command_data[2], i2c_ctx->command_data[3]);
+                    memcpy(temp, i2c_ctx->command_data, 4);
                     xSemaphoreGive(xMutexWriteAndReadBuffer);
-
-                    initial_configs.enabled = temp[4];
+                    
+                    initial_configs.current_duty = temp[1];
+                    initial_configs.enabled = temp[2];
                     initial_configs.modeReceivedMaster = temp[3];
-                    initial_configs.current_duty = temp[1] | (temp[2] << 8);
 
                     
                     initializeConfigsToSlave(initial_configs);

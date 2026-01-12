@@ -16,7 +16,7 @@ typedef struct
   int gpio_num;
   const char *tag;
   analog_range range;
-  int16_t voltage_duty;
+  uint32_t voltage_duty;
   int16_t amperage_duty;
   int16_t current_duty;
   uint8_t enabled;

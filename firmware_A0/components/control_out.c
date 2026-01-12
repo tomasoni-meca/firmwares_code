@@ -83,13 +83,13 @@ void pwmControlSignal(uint32_t dutyTarget, uint32_t dutyAtual, int channel)
 
     while (1)
     {
-        // erro SEM underflow
         erro = (int64_t)dutyTarget - (int64_t)dutyAtual;
         erroAbs = llabs(erro);
 
         if (erroAbs <= bandaMorta)
             break;
 
+        // 
         if (erro > 0)
             dutyAtual += duty_step;
         else
@@ -98,14 +98,13 @@ void pwmControlSignal(uint32_t dutyTarget, uint32_t dutyAtual, int channel)
         // saturação ANTES de aplicar
         if (dutyAtual > dutyTarget)
             dutyAtual = dutyTarget;
-
         
-        setAndUpdateduty(0, channel);
+        setAndUpdateduty(dutyAtual, channel);
 
         ESP_LOGI("DEBUG",
                  "DUTY ATUAL: %u | ERRO: %lld",
                  dutyAtual, erro);
 
-        vTaskDelay(pdMS_TO_TICKS(10));
+        vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
