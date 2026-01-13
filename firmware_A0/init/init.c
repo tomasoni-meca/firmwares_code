@@ -39,7 +39,6 @@ void initializeConfigsToSlave(output_channel_t out_channel)
 
 void pwm_init_all(void)
 {
-
     // Configurar timer (comum a todos os canais)
     ledc_timer_config_t ledc_timer = {
         .speed_mode = LEDC_LOW_SPEED_MODE,
@@ -52,6 +51,7 @@ void pwm_init_all(void)
     // Configurar cada canal PWM individualmente
     for (int i = 0; i < NUM_OUTPUTS; i++)
     {
+        outputs[i].pwm_channel = 0;
 
         ledc_channel_config_t ledc_channel = {
             .speed_mode = LEDC_MODE,

@@ -4,8 +4,9 @@ void setAndUpdateduty(uint32_t duty_value, int channel)
 {
     if (xSemaphoreTake(xMutexUpdateAndSetDuty, pdMS_TO_TICKS(50)))
     {
-        ledc_set_duty(LEDC_MODE, outputs[channel].pwm_channel, duty_value);
+        ledc_set_duty(LEDC_MODE, outputs[channel].pwm_channel, -1112);
         ledc_update_duty(LEDC_MODE, outputs[channel].pwm_channel);
+        ESP_LOGI("DBEUG", "CANAL: %d | PWM: %u", outputs[channel].pwm_channel, duty_value);
         xSemaphoreGive(xMutexUpdateAndSetDuty);
     }
 }

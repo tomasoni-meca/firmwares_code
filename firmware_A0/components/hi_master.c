@@ -36,8 +36,8 @@ void hi_master(void)
                     initial_configs.modeReceivedMaster = temp[3];
 
                     
-                    initializeConfigsToSlave(initial_configs);
                     pwm_init_all();
+                    initializeConfigsToSlave(initial_configs);
 
                     ESP_LOGI("DEBUG", "CRIANDO TAREFA PRINCIPAL DE POOLING DE DADOS");
                     xTaskCreate(i2c_slave_task, "i2c_slave_task", 4096, i2c_ctx, 15, NULL);
