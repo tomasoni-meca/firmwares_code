@@ -5,13 +5,12 @@
 #include <stdint.h>
 #include "esp_err.h"
 #include "analog_out/analog_out.h"
+#include "firmware_74hc595/firmware_74hc595.h"
 
 typedef enum
 {
   I2C_CMD_SET_VALUE = 0x01,
   I2C_CMD_SET_ENABLE = 0x02,
-  I2C_CMD_SET_MODE = 0x03,
-  I2C_CMD_SET_RAW_OFFSET = 0x04,
 } i2c_command_t;
 
 typedef struct

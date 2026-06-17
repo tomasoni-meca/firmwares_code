@@ -30,36 +30,12 @@
 #define I2C_SCL_GPIO 18
 #define I2C_SDA_GPIO 19
 
-typedef enum
-{
-  ANALOG_OUTPUT_TYPE_VOUT,
-  ANALOG_OUTPUT_TYPE_IOUT,
-  ANALOG_OUTPUT_TYPE_COUNT
-} analog_output_type_t;
-
-typedef enum
-{
-  ANALOG_OUTPUT_VOLTAGE_RANGE_0_10V,
-  ANALOG_OUTPUT_VOLTAGE_RANGE_2_10V,
-  ANALOG_OUTPUT_VOLTAGE_RANGE_COUNT
-} analog_output_voltage_range_t;
-
-typedef enum
-{
-  ANALOG_OUTPUT_CURRENT_RANGE_0_20MA,
-  ANALOG_OUTPUT_CURRENT_RANGE_4_20MA,
-  ANALOG_OUTPUT_CURRENT_RANGE_COUNT
-} analog_output_current_range_t;
-
 typedef struct
 {
   int channel;
   int enable;
   int gpio_num;
   const char *tag;
-  analog_output_type_t active_type;
-  analog_output_voltage_range_t voltage_range;
-  analog_output_current_range_t current_range;
   uint32_t duty;
   uint32_t applied_duty;
 } output_channel_t;

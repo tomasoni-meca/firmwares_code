@@ -1,7 +1,7 @@
 {
     "version":            "1.3",
     "project_name":       "firmwares_base",
-    "project_version":    "415d617-dirty",
+    "project_version":    "de7d456-dirty",
     "project_path":       "/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0",
     "idf_path":           "/home/eduardo-silva/.espressif/v6.0.1/esp-idf",
     "build_dir":          "/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build",
@@ -130,7 +130,7 @@
             "managed_reqs": [],
             "managed_priv_reqs": [],
             "file": "/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build/esp-idf/components/libcomponents.a",
-            "sources": [ "/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/components/init/init.c", "/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/components/analog_out/analog_out.c", "/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/components/i2c_comm/i2c_comm.c" ],
+            "sources": [ "/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/components/init/init.c", "/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/components/analog_out/analog_out.c", "/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/components/i2c_comm/i2c_comm.c", "/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/components/firmware_74hc595/firmware_74hc595.c" ],
             "include_dirs": [ "." ]
         },
         "console": {

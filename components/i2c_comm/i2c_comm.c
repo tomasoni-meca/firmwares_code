@@ -72,33 +72,6 @@ static void process_i2c_command(const i2c_rx_msg_t *msg)
     analog_output_set_enable(channel, msg->data[2] != 0);
     break;
 
-  case I2C_CMD_SET_MODE:
-    if (msg->len != 4)
-    {
-      return;
-    }
-
-    analog_output_set_mode(channel, (analog_output_type_t)msg->data[2], msg->data[3]);
-    break;
-
-  case I2C_CMD_SET_RAW_OFFSET:
-  {
-    if (msg->len != 8)
-    {
-      return;
-    }
-
-    uint32_t raw_offset =
-        ((uint32_t)msg->data[4]) |
-        ((uint32_t)msg->data[5] << 8) |
-        ((uint32_t)msg->data[6] << 16) |
-        ((uint32_t)msg->data[7] << 24);
-    int32_t offset = (int32_t)raw_offset;
-
-    analog_output_set_raw_offset(channel, (analog_output_type_t)msg->data[2], msg->data[3], offset);
-    break;
-  }
-
   default:
     break;
   }

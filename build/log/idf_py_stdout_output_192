@@ -1,18 +1,22 @@
 Command: ninja all
-[1/9] Performing build step for 'bootloader'
+[1/13] Performing build step for 'bootloader'
 [1/1] cd /home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build/bootloader && /home/eduardo-silva/.espressif/python_env/idf6.0_py3.12_env/bin/python /home/eduardo-silva/.espressif/v6.0.1/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 /home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build/bootloader/bootloader.bin
 Bootloader binary size 0x5250 bytes. 0x2db0 bytes (36%) free.
-[2/9] No install step for 'bootloader'
-[3/9] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/analog_output_0.c.obj
-[4/9] Completed 'bootloader'
-[5/9] Linking C static library esp-idf/main/libmain.a
-[6/9] Generating esp-idf/esp_system/ld/sections.ld
-[7/9] Linking CXX executable firmwares_base.elf
-[8/9] Generating binary image from built executable
+[2/13] No install step for 'bootloader'
+[3/13] Building C object esp-idf/components/CMakeFiles/__idf_components.dir/i2c_comm/i2c_comm.c.obj
+[4/13] Building C object esp-idf/components/CMakeFiles/__idf_components.dir/firmware_74hc595/firmware_74hc595.c.obj
+[5/13] Completed 'bootloader'
+[6/13] Building C object esp-idf/components/CMakeFiles/__idf_components.dir/analog_out/analog_out.c.obj
+[7/13] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/analog_output_0.c.obj
+[8/13] Linking C static library esp-idf/components/libcomponents.a
+[9/13] Linking C static library esp-idf/main/libmain.a
+[10/13] Generating esp-idf/esp_system/ld/sections.ld
+[11/13] Linking CXX executable firmwares_base.elf
+[12/13] Generating binary image from built executable
 esptool v5.3.dev3
 Creating ESP32-C3 image...
 Merged 3 ELF sections.
 Successfully created ESP32-C3 image.
 Generated /home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build/firmwares_base.bin
-[9/9] cd /home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build && /home/eduardo-silva/.espressif/python_env/idf6.0_py3.12_env/bin/python /home/eduardo-silva/.espressif/v6.0.1/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build/partition_table/partition-table.bin /home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build/firmwares_base.bin
-firmwares_base.bin binary size 0x25de0 bytes. Smallest app partition is 0x100000 bytes. 0xda220 bytes (85%) free.
+[13/13] cd /home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build && /home/eduardo-silva/.espressif/python_env/idf6.0_py3.12_env/bin/python /home/eduardo-silva/.espressif/v6.0.1/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build/partition_table/partition-table.bin /home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build/firmwares_base.bin
+firmwares_base.bin binary size 0x2a600 bytes. Smallest app partition is 0x100000 bytes. 0xd5a00 bytes (83%) free.
