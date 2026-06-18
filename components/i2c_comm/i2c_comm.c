@@ -1,6 +1,7 @@
 #include "i2c_comm.h"
 #include <string.h>
 #include "driver/i2c_slave.h"
+#include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
@@ -10,14 +11,17 @@
 #define I2C_RX_TASK_STACK_SIZE 4096
 #define I2C_RX_TASK_PRIORITY 10
 
+static const char *TAG = "I2C_COMM";
 static i2c_slave_dev_handle_t i2c_handle = NULL;
 static QueueHandle_t i2c_rx_queue = NULL;
+static volatile uint32_t i2c_rx_dropped = 0;
 
 static bool i2c_on_receive(
     i2c_slave_dev_handle_t handle,
     const i2c_slave_rx_done_event_data_t *event,
     void *arg)
 {
+  (void)handle;
   QueueHandle_t queue = (QueueHandle_t)arg;
   i2c_rx_msg_t msg = {0};
 
@@ -30,15 +34,19 @@ static bool i2c_on_receive(
   memcpy(msg.data, event->buffer, msg.len);
 
   BaseType_t woken = pdFALSE;
-  xQueueSendFromISR(queue, &msg, &woken);
+  if (xQueueSendFromISR(queue, &msg, &woken) != pdTRUE)
+  {
+    i2c_rx_dropped++;
+  }
+
   return woken == pdTRUE;
 }
 
-static void process_i2c_command(const i2c_rx_msg_t *msg)
+static esp_err_t process_i2c_command(const i2c_rx_msg_t *msg)
 {
   if (msg == NULL || msg->len < 2)
   {
-    return;
+    return ESP_ERR_INVALID_ARG;
   }
 
   uint8_t cmd = msg->data[0];
@@ -50,7 +58,7 @@ static void process_i2c_command(const i2c_rx_msg_t *msg)
   {
     if (msg->len != 6)
     {
-      return;
+      return ESP_ERR_INVALID_SIZE;
     }
 
     uint32_t duty =
@@ -59,21 +67,19 @@ static void process_i2c_command(const i2c_rx_msg_t *msg)
         ((uint32_t)msg->data[4] << 16) |
         ((uint32_t)msg->data[5] << 24);
 
-    analog_output_set_value(channel, duty);
-    break;
+    return analog_output_set_value(channel, duty);
   }
 
   case I2C_CMD_SET_ENABLE:
     if (msg->len != 3)
     {
-      return;
+      return ESP_ERR_INVALID_SIZE;
     }
 
-    analog_output_set_enable(channel, msg->data[2] != 0);
-    break;
+    return analog_output_set_enable(channel, msg->data[2] != 0);
 
   default:
-    break;
+    return ESP_ERR_NOT_SUPPORTED;
   }
 }
 
@@ -86,7 +92,17 @@ static void i2c_slave_task(void *arg)
   {
     if (xQueueReceive(queue, &msg, portMAX_DELAY) == pdTRUE)
     {
-      process_i2c_command(&msg);
+      esp_err_t ret = process_i2c_command(&msg);
+      if (ret != ESP_OK)
+      {
+        ESP_LOGW(TAG, "Comando I2C rejeitado: %s", esp_err_to_name(ret));
+      }
+
+      if (i2c_rx_dropped > 0)
+      {
+        ESP_LOGW(TAG, "Mensagens I2C descartadas: %lu", (unsigned long)i2c_rx_dropped);
+        i2c_rx_dropped = 0;
+      }
     }
   }
 }
@@ -118,6 +134,8 @@ esp_err_t i2c_comm_init(void)
   esp_err_t ret = i2c_new_slave_device(&config, &i2c_handle);
   if (ret != ESP_OK)
   {
+    vQueueDelete(i2c_rx_queue);
+    i2c_rx_queue = NULL;
     return ret;
   }
 
@@ -128,6 +146,10 @@ esp_err_t i2c_comm_init(void)
   ret = i2c_slave_register_event_callbacks(i2c_handle, &callbacks, i2c_rx_queue);
   if (ret != ESP_OK)
   {
+    i2c_del_slave_device(i2c_handle);
+    i2c_handle = NULL;
+    vQueueDelete(i2c_rx_queue);
+    i2c_rx_queue = NULL;
     return ret;
   }
 
@@ -139,5 +161,14 @@ esp_err_t i2c_comm_init(void)
       I2C_RX_TASK_PRIORITY,
       NULL);
 
-  return task_created == pdPASS ? ESP_OK : ESP_ERR_NO_MEM;
+  if (task_created != pdPASS)
+  {
+    i2c_del_slave_device(i2c_handle);
+    i2c_handle = NULL;
+    vQueueDelete(i2c_rx_queue);
+    i2c_rx_queue = NULL;
+    return ESP_ERR_NO_MEM;
+  }
+
+  return ESP_OK;
 }

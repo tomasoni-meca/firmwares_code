@@ -25,21 +25,17 @@ void app_main(void)
         return;
     }
 
-    /*ret = i2c_comm_init();
+    ret = i2c_comm_init();
     if (ret != ESP_OK)
     {
         ESP_LOGE(TAG, "Erro ao iniciar I2C slave: %s", esp_err_to_name(ret));
         return;
-    }*/
+    }
 
     ESP_LOGI(TAG, "Analog output slave iniciado");
 
     while (1)
     {
-        analog_output_set_enable(0, false);
-         analog_output_set_enable(1, true);
-         analog_output_set_enable(2, false);
-         analog_output_set_enable(3, true);
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }

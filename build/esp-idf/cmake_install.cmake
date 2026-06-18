@@ -714,11 +714,11 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build/esp-idf/main/cmake_install.cmake")
+  include("/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build/esp-idf/components/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build/esp-idf/components/cmake_install.cmake")
+  include("/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build/esp-idf/main/cmake_install.cmake")
 endif()
 

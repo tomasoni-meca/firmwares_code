@@ -42,6 +42,6 @@ typedef struct
 
 extern output_channel_t outputs[NUM_OUTPUTS];
 
-void ledc_init(void);
+esp_err_t ledc_init(void);
 
 #endif

@@ -1,10 +1,14 @@
 #include "firmware_74hc595.h"
 
+#include "driver/gpio.h"
 #include "esp_rom_sys.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 
 #define HC595_DATA_PIN 0
 #define HC595_LATCH_PIN 1
 #define HC595_CLOCK_PIN 3
+#define HC595_ALL_OUTPUTS_ON 0x00
 #define HC595_ALL_OUTPUTS_OFF ((uint8_t)((1U << HC595_OUTPUTS) - 1U))
 #define CHANNEL_LED_COUNT 4
 
@@ -18,10 +22,10 @@ typedef struct
 } channel_led_t;
 
 static const channel_led_t channel_leds[CHANNEL_LED_COUNT] = {
-    [0] = {.red_pin = PIN_OUT_2, .green_pin = PIN_OUT_1},
-    [1] = {.red_pin = PIN_OUT_4, .green_pin = PIN_OUT_3},
-    [2] = {.red_pin = PIN_OUT_5, .green_pin = PIN_OUT_6},
-    [3] = {.red_pin = PIN_OUT_7, .green_pin = PIN_OUT_8},
+    [0] = {.red_pin = PIN_OUT_3, .green_pin = PIN_OUT_2},
+    [1] = {.red_pin = PIN_OUT_5, .green_pin = PIN_OUT_4},
+    [2] = {.red_pin = PIN_OUT_6, .green_pin = PIN_OUT_7},
+    [3] = {.red_pin = PIN_OUT_8, .green_pin = PIN_OUT_1},
 };
 
 static void pulse_latch(void)
@@ -40,7 +44,7 @@ static void pulse_clock(void)
    esp_rom_delay_us(1);
 }
 
-static esp_err_t write_hc595(uint8_t data)
+static esp_err_t lock_hc595(void)
 {
    if (xMutex_hc595 == NULL)
    {
@@ -52,6 +56,11 @@ static esp_err_t write_hc595(uint8_t data)
       return ESP_ERR_TIMEOUT;
    }
 
+   return ESP_OK;
+}
+
+static void write_hc595_unlocked(uint8_t data)
+{
    gpio_set_level(HC595_LATCH_PIN, 0);
 
    for (int bit = 7; bit >= 0; bit--)
@@ -61,8 +70,6 @@ static esp_err_t write_hc595(uint8_t data)
    }
 
    pulse_latch();
-   xSemaphoreGive(xMutex_hc595);
-   return ESP_OK;
 }
 
 esp_err_t init_74hc595(void)
@@ -96,12 +103,15 @@ esp_err_t init_74hc595(void)
    gpio_set_level(HC595_CLOCK_PIN, 0);
    gpio_set_level(HC595_LATCH_PIN, 0);
 
-   data_out = HC595_ALL_OUTPUTS_OFF;
-   ret = write_hc595(data_out);
+   ret = lock_hc595();
    if (ret != ESP_OK)
    {
       return ret;
    }
+
+   data_out = HC595_ALL_OUTPUTS_ON;
+   write_hc595_unlocked(data_out);
+   xSemaphoreGive(xMutex_hc595);
 
    for (int channel = 0; channel < CHANNEL_LED_COUNT; channel++)
    {
@@ -123,6 +133,11 @@ esp_err_t shift_write_single_pin(int pin, int valor)
    }
 
    uint8_t bit = (uint8_t)(pin - 1);
+   esp_err_t ret = lock_hc595();
+   if (ret != ESP_OK)
+   {
+      return ret;
+   }
 
    if (valor)
    {
@@ -133,13 +148,9 @@ esp_err_t shift_write_single_pin(int pin, int valor)
       data_out |= (uint8_t)(1U << bit);
    }
 
-   return write_hc595(data_out);
-}
-
-esp_err_t shift_write_reg_pin(uint8_t reg_out)
-{
-   data_out = reg_out;
-   return write_hc595(data_out);
+   write_hc595_unlocked(data_out);
+   xSemaphoreGive(xMutex_hc595);
+   return ESP_OK;
 }
 
 esp_err_t set_channel_led(int channel, bool enabled)
@@ -149,11 +160,26 @@ esp_err_t set_channel_led(int channel, bool enabled)
       return ESP_ERR_INVALID_ARG;
    }
 
-   esp_err_t ret = shift_write_single_pin(channel_leds[channel].red_pin, !enabled);
+   uint8_t red_mask = (uint8_t)(1U << (channel_leds[channel].red_pin - 1));
+   uint8_t green_mask = (uint8_t)(1U << (channel_leds[channel].green_pin - 1));
+   esp_err_t ret = lock_hc595();
    if (ret != ESP_OK)
    {
       return ret;
    }
 
-   return shift_write_single_pin(channel_leds[channel].green_pin, enabled);
+   if (enabled)
+   {
+      data_out |= red_mask;
+      data_out &= (uint8_t)~green_mask;
+   }
+   else
+   {
+      data_out &= (uint8_t)~red_mask;
+      data_out |= green_mask;
+   }
+
+   write_hc595_unlocked(data_out);
+   xSemaphoreGive(xMutex_hc595);
+   return ESP_OK;
 }

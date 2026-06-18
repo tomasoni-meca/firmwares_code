@@ -5,7 +5,6 @@
 #include <stdint.h>
 #include "esp_err.h"
 #include "analog_out/analog_out.h"
-#include "firmware_74hc595/firmware_74hc595.h"
 
 typedef enum
 {

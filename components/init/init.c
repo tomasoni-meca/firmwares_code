@@ -5,7 +5,7 @@ output_channel_t outputs[NUM_OUTPUTS] = {
     {
         .channel = LEDC_CHANNEL_0,
         .tag = "OUT_1",
-        .enable = 1,
+        .enable = 0,
         .gpio_num = 5,
         .duty = LEDC_DUTY,
         .applied_duty = LEDC_DUTY,
@@ -14,7 +14,7 @@ output_channel_t outputs[NUM_OUTPUTS] = {
     {
         .channel = LEDC_CHANNEL_1,
         .tag = "OUT_2",
-        .enable = 1,
+        .enable = 0,
         .gpio_num = 4,
         .duty = LEDC_DUTY,
         .applied_duty = LEDC_DUTY,
@@ -23,7 +23,7 @@ output_channel_t outputs[NUM_OUTPUTS] = {
     {
         .channel = LEDC_CHANNEL_2,
         .tag = "OUT_3",
-        .enable = 1,
+        .enable = 0,
         .gpio_num = 7,
         .duty = LEDC_DUTY,
         .applied_duty = LEDC_DUTY,
@@ -32,7 +32,7 @@ output_channel_t outputs[NUM_OUTPUTS] = {
     {
         .channel = LEDC_CHANNEL_3,
         .tag = "OUT_4",
-        .enable = 1,
+        .enable = 0,
         .gpio_num = 6,
         .duty = LEDC_DUTY,
         .applied_duty = LEDC_DUTY,
@@ -40,7 +40,7 @@ output_channel_t outputs[NUM_OUTPUTS] = {
 
 };
 
-void ledc_init(void)
+esp_err_t ledc_init(void)
 {
     ledc_timer_config_t ledc_timer = {
         .speed_mode = LEDC_SPEED_MODE,
@@ -49,7 +49,11 @@ void ledc_init(void)
         .freq_hz = LEDC_FREQUENCY,
         .clk_cfg = LEDC_CLK_SRC,
     };
-    ESP_ERROR_CHECK(ledc_timer_config(&ledc_timer));
+    esp_err_t ret = ledc_timer_config(&ledc_timer);
+    if (ret != ESP_OK)
+    {
+        return ret;
+    }
 
     for (int i = 0; i < NUM_OUTPUTS; i++)
     {
@@ -62,6 +66,12 @@ void ledc_init(void)
             .duty = outputs[i].applied_duty,
             .hpoint = 0,
         };
-        ESP_ERROR_CHECK(ledc_channel_config(&out_conf));
+        ret = ledc_channel_config(&out_conf);
+        if (ret != ESP_OK)
+        {
+            return ret;
+        }
     }
+
+    return ESP_OK;
 }
