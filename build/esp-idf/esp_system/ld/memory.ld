@@ -12,31 +12,21 @@
  */
 /*
  * Automatically generated file. DO NOT EDIT.
- * Espressif IoT Development Framework (ESP-IDF) 6.0.1 Configuration Header
+ * Espressif IoT Development Framework (ESP-IDF) Configuration Header
  */
        
 /* List of deprecated options */
 /*
- * SPDX-FileCopyrightText: 2021-2024 Espressif Systems (Shanghai) CO LTD
+ * SPDX-FileCopyrightText: 2021 Espressif Systems (Shanghai) CO LTD
  *
  * SPDX-License-Identifier: Apache-2.0
  */
 /* CPU instruction prefetch padding size for flash mmap scenario */
-/* Copy from esp_secure_boot.h */
-/*
- * PMP region granularity size
- * Software may determine the PMP granularity by writing zero to pmp0cfg, then writing all ones
- * to pmpaddr0, then reading back pmpaddr0. If G is the index of the least-significant bit set,
- * the PMP granularity is 2^G+2 bytes.
- */
+_esp_flash_mmap_prefetch_pad_size = 16;
 /* CPU instruction prefetch padding size for memory protection scenario */
+_esp_memprot_prefetch_pad_size = 16;
 /* Memory alignment size for PMS */
-    /* rtc timer data (s_rtc_timer_retain_mem, see esp_clk.c files). For rtc_timer_data_in_rtc_mem section. */
-/**
- * physical memory is mapped twice to the virtual address (IRAM and DRAM).
- * `I_D_SRAM_OFFSET` is the offset between the two locations of the same physical memory
- */
-_iram_dram_shared = 1;
+_esp_memprot_align_size = 512;
 MEMORY
 {
   /**
@@ -45,7 +35,7 @@ MEMORY
    *  are connected to the data port of the CPU and eg allow byte-wise access.
    */
   /* IRAM for PRO CPU. */
-  iram0_0_seg (RX) : org = (0x4037C000 + 0x4000), len = 0x403CE710 - (0x4037C000 - 0x3FC7C000) - (0x3FC7C000 + 0x4000)
+  iram0_0_seg (RX) : org = (0x4037C000 + 0x4000), len = 0x403D0000 - (0x4037C000 - 0x3FC7C000) - (0x3FC7C000 + 0x4000)
   /* Flash mapped instruction data */
   iram0_2_seg (RX) : org = 0x42000020, len = 0x800000-0x20
   /**
@@ -59,65 +49,31 @@ MEMORY
    * Shared data RAM, excluding memory reserved for ROM bss/data/stack.
    * Enabling Bluetooth & Trace Memory features in menuconfig will decrease the amount of RAM available.
    */
-  dram0_0_seg (RW) : org = (0x3FC7C000 + 0x4000), len = 0x403CE710 - (0x4037C000 - 0x3FC7C000) - (0x3FC7C000 + 0x4000)
+  dram0_0_seg (RW) : org = (0x3FC7C000 + 0x4000), len = 0x403D0000 - (0x4037C000 - 0x3FC7C000) - (0x3FC7C000 + 0x4000)
   /* Flash mapped constant data */
   drom0_0_seg (R) : org = 0x3C000020, len = 0x800000-0x20
   /* (See iram0_2_seg for meaning of 0x20 offset in the above.) */
-/**
- *  RTC Memory (LP RAM) Layout for ESP32-C3
- *  Total Size: 8KB (0x2000)
- *  Address Range: 0x50000000 - 0x50002000
- *
- *  ESP32-C3 has only unified RTC FAST memory (no separate RTC SLOW).
- *  The LP RAM persists over deep sleep and is used for:
- *  - RTC wake stub code and data
- *  - Data that needs to survive deep sleep
- *  - Bootloader retain memory (for reboot counter, OTA info, etc.)
- *
- *  +-----------------------------+ 0x50002000 (RTC memory end)
- *  | bootloader_data_rtc_mem     |
- *  | (ESP_BOOTLOADER_RESERVE_RTC)|
- *  |- - - - - - - - - - - - - - -| rtc_reserved_seg (RESERVE_RTC_MEM)
- *  | rtc_timer_data_in_rtc_mem   |
- *  | (RTC_TIMER_RESERVE_RTC=24B) |
- *  +-----------------------------+ 0x50002000 - RESERVE_RTC_MEM
- *  | .rtc.force_slow             |
- *  | .rtc_noinit (NOLOAD)        |
- *  | .rtc.bss (NOLOAD)           |
- *  | .rtc.data                   | rtc_iram_seg (= rtc_data_seg = rtc_slow_seg)
- *  | .rtc.force_fast             |
- *  |- - - - - - - - - - - - - - -|
- *  | .rtc.text                   | RTC wake stub code
- *  +-----------------------------+ 0x50000000 (RTC memory start)
- *
- *  RESERVE_RTC_MEM = RTC_TIMER_RESERVE_RTC (24B) + ESP_BOOTLOADER_RESERVE_RTC
- */
   /**
    * RTC fast memory (executable). Persists over deep sleep.
    */
-  rtc_iram_seg(RWX) : org = 0x50000000, len = 0x2000 - (0 + (24))
-  /* We reduced the size of rtc_iram_seg by RESERVE_RTC_MEM value.
-     It reserves the amount of RTC fast memory that we use for this memory segment.
-     This segment is intended for keeping:
-       - (lower addr) rtc timer data (s_rtc_timer_retain_mem, see esp_clk.c files).
-       - (higher addr) bootloader rtc data (s_bootloader_retain_mem, when a Kconfig option is on).
-     The aim of this is to keep data that will not be moved around and have a fixed address.
-  */
-  rtc_reserved_seg(RW) : org = 0x50000000 + 0x2000 - (0 + (24)), len = (0 + (24))
+  rtc_iram_seg(RWX) : org = 0x50000000, len = 0x2000 - 0
 }
+_static_data_end = _bss_end;
 /* Heap ends at top of dram0_0_seg */
 _heap_end = 0x40000000;
+_data_seg_org = ORIGIN(rtc_data_seg);
 /**
  *  The lines below define location alias for .rtc.data section
  *  As C3 only has RTC fast memory, this is not configurable like on other targets
  */
-REGION_ALIAS("rtc_text_seg", rtc_iram_seg);
 REGION_ALIAS("rtc_data_seg", rtc_iram_seg );
 REGION_ALIAS("rtc_slow_seg", rtc_iram_seg );
-REGION_ALIAS("rtc_force_fast_seg", rtc_iram_seg);
-REGION_ALIAS("rtc_force_slow_seg", rtc_iram_seg);
-REGION_ALIAS("iram_text_seg", iram0_0_seg);
-REGION_ALIAS("dram_seg", dram0_0_seg);
-  REGION_ALIAS("flash_text_seg", iram0_2_seg);
-  REGION_ALIAS("flash_rodata_seg", drom0_0_seg);
-ALIGN_VECTOR_TABLE = 0x100;
+REGION_ALIAS("rtc_data_location", rtc_iram_seg );
+  REGION_ALIAS("default_code_seg", iram0_2_seg);
+  REGION_ALIAS("default_rodata_seg", drom0_0_seg);
+/**
+ *  If rodata default segment is placed in `drom0_0_seg`, then flash's first rodata section must
+ *  also be first in the segment.
+ */
+  ASSERT(_flash_rodata_dummy_start == ORIGIN(default_rodata_seg),
+         ".flash_rodata_dummy section must be placed at the beginning of the rodata segment.")

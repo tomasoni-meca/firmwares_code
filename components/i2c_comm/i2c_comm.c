@@ -1,46 +1,23 @@
 #include "i2c_comm.h"
+
 #include <string.h>
-#include "driver/i2c_slave.h"
+
+#include "driver/i2c.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
-#include "freertos/queue.h"
 #include "freertos/task.h"
 
+#define I2C_SLAVE_PORT I2C_NUM_0
 #define I2C_SLAVE_ADDR 0x10
-#define I2C_RX_QUEUE_LEN 8
+#define I2C_SLAVE_RX_BUFFER_SIZE 128
+#define I2C_SLAVE_TX_BUFFER_SIZE 128
+#define I2C_SLAVE_MAX_SPEED_HZ 400000
 #define I2C_RX_TASK_STACK_SIZE 4096
 #define I2C_RX_TASK_PRIORITY 10
+#define I2C_PAYLOAD_TIMEOUT_MS 100
 
 static const char *TAG = "I2C_COMM";
-static i2c_slave_dev_handle_t i2c_handle = NULL;
-static QueueHandle_t i2c_rx_queue = NULL;
-static volatile uint32_t i2c_rx_dropped = 0;
-
-static bool i2c_on_receive(
-    i2c_slave_dev_handle_t handle,
-    const i2c_slave_rx_done_event_data_t *event,
-    void *arg)
-{
-  (void)handle;
-  QueueHandle_t queue = (QueueHandle_t)arg;
-  i2c_rx_msg_t msg = {0};
-
-  msg.len = event->length;
-  if (msg.len > sizeof(msg.data))
-  {
-    msg.len = sizeof(msg.data);
-  }
-
-  memcpy(msg.data, event->buffer, msg.len);
-
-  BaseType_t woken = pdFALSE;
-  if (xQueueSendFromISR(queue, &msg, &woken) != pdTRUE)
-  {
-    i2c_rx_dropped++;
-  }
-
-  return woken == pdTRUE;
-}
+static bool i2c_initialized = false;
 
 static esp_err_t process_i2c_command(const i2c_rx_msg_t *msg)
 {
@@ -83,92 +60,119 @@ static esp_err_t process_i2c_command(const i2c_rx_msg_t *msg)
   }
 }
 
+static size_t command_payload_size(uint8_t command)
+{
+  switch (command)
+  {
+  case I2C_CMD_SET_VALUE:
+    return 5;
+  case I2C_CMD_SET_ENABLE:
+    return 2;
+  default:
+    return 0;
+  }
+}
+
 static void i2c_slave_task(void *arg)
 {
-  QueueHandle_t queue = (QueueHandle_t)arg;
-  i2c_rx_msg_t msg;
+  (void)arg;
 
   while (1)
   {
-    if (xQueueReceive(queue, &msg, portMAX_DELAY) == pdTRUE)
-    {
-      esp_err_t ret = process_i2c_command(&msg);
-      if (ret != ESP_OK)
-      {
-        ESP_LOGW(TAG, "Comando I2C rejeitado: %s", esp_err_to_name(ret));
-      }
+    i2c_rx_msg_t msg = {0};
+    int received = i2c_slave_read_buffer(
+        I2C_SLAVE_PORT,
+        &msg.data[0],
+        1,
+        portMAX_DELAY);
 
-      if (i2c_rx_dropped > 0)
-      {
-        ESP_LOGW(TAG, "Mensagens I2C descartadas: %lu", (unsigned long)i2c_rx_dropped);
-        i2c_rx_dropped = 0;
-      }
+    if (received != 1)
+    {
+      continue;
+    }
+
+    size_t payload_size = command_payload_size(msg.data[0]);
+    if (payload_size == 0)
+    {
+      ESP_LOGW(TAG, "Comando I2C desconhecido: 0x%02X", msg.data[0]);
+      continue;
+    }
+
+    received = i2c_slave_read_buffer(
+        I2C_SLAVE_PORT,
+        &msg.data[1],
+        payload_size,
+        pdMS_TO_TICKS(I2C_PAYLOAD_TIMEOUT_MS));
+
+    if (received != (int)payload_size)
+    {
+      ESP_LOGW(TAG, "Pacote I2C incompleto cmd=0x%02X recebido=%d esperado=%u",
+               msg.data[0], received, (unsigned)payload_size);
+      continue;
+    }
+
+    msg.len = payload_size + 1;
+    esp_err_t ret = process_i2c_command(&msg);
+    if (ret != ESP_OK)
+    {
+      ESP_LOGW(TAG, "Comando I2C rejeitado cmd=0x%02X canal=%u: %s",
+               msg.data[0], msg.data[1], esp_err_to_name(ret));
     }
   }
 }
 
 esp_err_t i2c_comm_init(void)
 {
-  if (i2c_handle != NULL)
+  if (i2c_initialized)
   {
     return ESP_OK;
   }
 
-  i2c_rx_queue = xQueueCreate(I2C_RX_QUEUE_LEN, sizeof(i2c_rx_msg_t));
-  if (i2c_rx_queue == NULL)
-  {
-    return ESP_ERR_NO_MEM;
-  }
-
-  i2c_slave_config_t config = {
-      .i2c_port = 0,
+  i2c_config_t config = {
+      .mode = I2C_MODE_SLAVE,
       .sda_io_num = I2C_SDA_GPIO,
       .scl_io_num = I2C_SCL_GPIO,
-      .clk_source = I2C_CLK_SRC_DEFAULT,
-      .send_buf_depth = 128,
-      .receive_buf_depth = 128,
-      .slave_addr = I2C_SLAVE_ADDR,
-      .addr_bit_len = I2C_ADDR_BIT_LEN_7,
+      .sda_pullup_en = GPIO_PULLUP_ENABLE,
+      .scl_pullup_en = GPIO_PULLUP_ENABLE,
+      .slave = {
+          .addr_10bit_en = 0,
+          .slave_addr = I2C_SLAVE_ADDR,
+          .maximum_speed = I2C_SLAVE_MAX_SPEED_HZ,
+      },
+      .clk_flags = 0,
   };
 
-  esp_err_t ret = i2c_new_slave_device(&config, &i2c_handle);
+  esp_err_t ret = i2c_param_config(I2C_SLAVE_PORT, &config);
   if (ret != ESP_OK)
   {
-    vQueueDelete(i2c_rx_queue);
-    i2c_rx_queue = NULL;
     return ret;
   }
 
-  i2c_slave_event_callbacks_t callbacks = {
-      .on_receive = i2c_on_receive,
-  };
-
-  ret = i2c_slave_register_event_callbacks(i2c_handle, &callbacks, i2c_rx_queue);
+  ret = i2c_driver_install(
+      I2C_SLAVE_PORT,
+      I2C_MODE_SLAVE,
+      I2C_SLAVE_RX_BUFFER_SIZE,
+      I2C_SLAVE_TX_BUFFER_SIZE,
+      0);
   if (ret != ESP_OK)
   {
-    i2c_del_slave_device(i2c_handle);
-    i2c_handle = NULL;
-    vQueueDelete(i2c_rx_queue);
-    i2c_rx_queue = NULL;
     return ret;
   }
 
-  BaseType_t task_created = xTaskCreate(
-      i2c_slave_task,
-      "i2c_slave_task",
-      I2C_RX_TASK_STACK_SIZE,
-      i2c_rx_queue,
-      I2C_RX_TASK_PRIORITY,
-      NULL);
-
-  if (task_created != pdPASS)
+  if (xTaskCreate(
+          i2c_slave_task,
+          "i2c_slave_task",
+          I2C_RX_TASK_STACK_SIZE,
+          NULL,
+          I2C_RX_TASK_PRIORITY,
+          NULL) != pdPASS)
   {
-    i2c_del_slave_device(i2c_handle);
-    i2c_handle = NULL;
-    vQueueDelete(i2c_rx_queue);
-    i2c_rx_queue = NULL;
+    i2c_driver_delete(I2C_SLAVE_PORT);
     return ESP_ERR_NO_MEM;
   }
 
+  i2c_initialized = true;
+  ESP_LOGI(TAG, "I2C slave iniciado addr=0x%02X SDA=%d SCL=%d",
+           I2C_SLAVE_ADDR, I2C_SDA_GPIO, I2C_SCL_GPIO);
   return ESP_OK;
 }

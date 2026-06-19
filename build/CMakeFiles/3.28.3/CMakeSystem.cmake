@@ -3,7 +3,7 @@ set(CMAKE_HOST_SYSTEM_NAME "Linux")
 set(CMAKE_HOST_SYSTEM_VERSION "6.17.0-35-generic")
 set(CMAKE_HOST_SYSTEM_PROCESSOR "x86_64")
 
-include("/home/eduardo-silva/ProgramacaoBackup/Programacao/Estudos/Tomasoni_Boards/analog_output_0/build/toolchain/toolchain-esp32c3.cmake")
+include("/home/eduardo-silva/esp/esp-idf-v4.4.4/tools/cmake/toolchain-esp32c3.cmake")
 
 set(CMAKE_SYSTEM "Generic")
 set(CMAKE_SYSTEM_NAME "Generic")

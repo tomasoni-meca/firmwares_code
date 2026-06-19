@@ -18,9 +18,9 @@
 #define LEDC_CHANNEL LEDC_CHANNEL_0
 #define LEDC_DUTY_RES LEDC_TIMER_13_BIT // Set duty resolution to 13 bits
 #define LEDC_DUTY_MAX ((1U << LEDC_DUTY_RES) - 1U)
-#define LEDC_DUTY 0
+#define LEDC_DUTY 4096
 #if CONFIG_PM_ENABLE
-#define LEDC_CLK_SRC LEDC_USE_RC_FAST_CLK // choose a clock source that can maintain during light sleep
+#define LEDC_CLK_SRC LEDC_USE_XTAL_CLK
 #define LEDC_FREQUENCY (400)              // Frequency in Hertz. Set frequency at 400 Hz
 #else
 #define LEDC_CLK_SRC LEDC_AUTO_CLK

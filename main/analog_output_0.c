@@ -34,8 +34,4 @@ void app_main(void)
 
     ESP_LOGI(TAG, "Analog output slave iniciado");
 
-    while (1)
-    {
-        vTaskDelay(pdMS_TO_TICKS(1000));
-    }
 }

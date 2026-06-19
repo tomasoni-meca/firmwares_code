@@ -10,5 +10,6 @@
   ],
   "idf.flashType": "UART",
   "idf.port": "/dev/ttyUSB1",
-  "idf.currentSetup": "/home/eduardo-silva/.espressif/v6.0.1/esp-idf"
+  "idf.currentSetup": "/home/eduardo-silva/esp/esp-idf-v4.4.4",
+  "idf.customExtraVars": {}
 }
