@@ -4,6 +4,8 @@
 #include "i2c_comm/i2c_comm.h"
 #include "esp_err.h"
 #include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
 static const char *TAG = "APP";
 
@@ -25,7 +27,7 @@ void app_main(void)
         return;
     }
 
-    ret = i2c_comm_init();
+   ret = i2c_comm_init();
     if (ret != ESP_OK)
     {
         ESP_LOGE(TAG, "Erro ao iniciar I2C slave: %s", esp_err_to_name(ret));
